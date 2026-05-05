@@ -133,42 +133,4 @@ router.delete('/categorias/:id_categoria', async(req, res) =>{
     }
 })
 
-//Endpoint de Login
-router.post('/login', async(req, res) =>{
-    const {email, senha} = req.body;
-
-    //Validação de entrada
-    if(!email || !senha){
-        return res.status(400).json({message: 'Email e senha são obrigatórios'})
-    }
-    try{
-        //Buscar usuario pelo email
-        const comando = 'SELECT id_usuario, nome, email, senha FROM USUARIOS WHERE email = $1 and ativo = true'
-        const resultado = await BD.query(comando, [email]);
-
-        if(resultado.rows.length === 0) {
-            return res.status(401).json({message: 'Email nao encontrado.'})
-        }
-
-        const usuario = resultado.rows[0]
-        const senhaCorreta = await bcrypt.compare(senha,usuario.senha)
-
-        //Verifica senha se são iguais
-        if(!senhaCorreta){
-            return res.status(401).json({message: 'Senha inválida.'})
-        }
-        return res.status(200).json({
-            message: 'Login realizado com sucesso',
-            usuario: {
-                id_usuario: usuario.id_usuario,
-                nome: usuario.nome,
-                email: usuario.email
-            }
-        })
-    }catch(error){
-        console.error('Erro ao atualizar usuario', error.message)
-        return res.status(500).json({message: "Erro interno do servidor" + error.message})
-    }
-})
-
 export default router

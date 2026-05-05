@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { BD } from "../../db.js";
-import bcrypt from 'bcrypt'
 const router = Router();
 
 //Criando o endpoint para listar todos os usuarios

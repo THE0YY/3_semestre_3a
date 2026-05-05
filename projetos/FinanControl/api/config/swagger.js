@@ -8,13 +8,14 @@ const documentacao = {
     servers: [
         { url: 'http://localhost:3000', description: 'localhost' }
     ],
-    tags: [
+    tags: [  //! ==================  v  TAGS  v  ==================
         { name: 'Usuários', description: 'Operações relacionadas aos usuários' },
         { name: 'Categorias', description: 'Operações relacionadas as categorias' },
-        { name: 'SubCategorias', description: 'Operações relacionadas as subcategorias' }
+        { name: 'SubCategorias', description: 'Operações relacionadas as subcategorias' },
+        { name: 'Transações', description: 'Operações relacionadas as transações' }
     ],
     paths: {
-        //! ===  v  Usuario  v  ===
+        //! =====================  v  USUARIO  v  =====================
         "/usuarios": {
             get: {
                 tags: ["Usuários"],
@@ -176,7 +177,7 @@ const documentacao = {
                 }
             }
         },
-        //! ===  v  Categoria  v  ===
+        //! =====================  v  CATEGORIA  v  =====================
         "/categorias": {
             get: {
                 tags: ["Categorias"],
@@ -304,7 +305,7 @@ const documentacao = {
                 }
             },
         },
-        //! ===  v  SubCategoria  v  ===
+        //! =====================  v  SUBCATEGORIA  v  =====================
         "/subcategorias": {
             get: {
                 tags: ["SubCategorias"],
@@ -428,8 +429,260 @@ const documentacao = {
                     }
                 }
             },
+        },
+        //! =====================  v  TRANSAÇÕES  v  =====================
+        "/transacoes": {
+            get: {
+                tags: ["Transações"],
+                summary: "Listar todos as transações",
+                responses: {
+                    200: {
+                        description: "Dados obtidos com sucesso!",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: { $ref: '#/components/schemas/Listar_Transacoes' }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            post: {
+                tags: ['Transações'],
+                summary: 'Cadastrar nova transaçao',
+                description: "Recebe nome para cadastrar nova transaçao",
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: {
+                                $ref: "#/components/schemas/Cadastrar_Transacao"
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    201: {
+                        description: "transaçoes cadastrada com sucesso!"
+                    },
+                    500: {
+                        description: "Erro interno no servidor"
+                    }
+                }
+            }
+        },
+        "/transacoes/tipo/{tipo}": {
+            get: {
+                tags: ["Transações"],
+                summary: "Listar todos as transações por tipo (entrada ou saida)",
+                parameters: [
+                    {
+                        name: "tipo",
+                        in: "path",
+                        requred: true,
+                        description: "Topo trnsação (E = Entrada / S = Saida)",
+                        schema: {type: "string", enum: ["E", "S"], example: "S"}
+                    }
+                ],
+                responses: {
+                    200: {
+                        description: "Dados obtidos com sucesso!",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: { $ref: '#/components/schemas/Listar_Transacoes' }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/transacoes/categoria/{id_categoria}": {
+            get: {
+                tags: ["Transações"],
+                summary: "Listar todos as transações por categoria",
+                parameters: [
+                    {
+                        name: "id_categoria",
+                        in: "path",
+                        required: true,
+                        description: "ID da subcategoria a ser exibido",
+                        schema: {
+                            type: 'integer',
+                            example: 1
+                        }
+                    }
+                ],
+                responses: {
+                    200: {
+                        description: "Dados obtidos com sucesso!",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: { $ref: '#/components/schemas/Listar_Transacoes' }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/transacoes/subcategoria/{id_subcategoria}": {
+            get: {
+                tags: ["Transações"],
+                summary: "Listar todos as transações por subcategoria",
+                parameters: [
+                    {
+                        name: "id_subcategoria",
+                        in: "path",
+                        required: true,
+                        description: "ID da subcategoria a ser exibido",
+                        schema: {
+                            type: 'integer',
+                            example: 1
+                        }
+                    }
+                ],
+                responses: {
+                    200: {
+                        description: "Dados obtidos com sucesso!",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: { $ref: '#/components/schemas/Listar_Transacoes' }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/transacoes/{id_transacao}": {
+            delete: {
+                tags: ['Transações'],
+                summary: 'Remover transaçoes',
+                description: 'Remove transaçoes existente pelo ID',
+                parameters: [
+                    {
+                        name: "id_transacao",
+                        in: "path",
+                        required: true,
+                        description: "ID da transaçoes a ser removido",
+                        schema: {
+                            type: 'integer',
+                            example: 1
+                        }
+                    }
+                ],
+                responses: {
+                    200: {
+                        description: "transaçoes removido com sucesso!"
+                    },
+                    404: {
+                        description: "transaçoes não encontrado",
+                        content: {
+                            "application/json": {
+                                example: { message: "transaçoes não encontrado" }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Erro interno no servidor"
+                    }
+                }
+            },
+            put: {
+                tags: ['Transações'],
+                summary: 'Atualizar todos os dados das transaçoes',
+                description: 'Atualiza todos os dados de uma transaçao existente, é necessário enviar todos os campos',
+                parameters: [
+                    {
+                        name: "id_transacao",
+                        in: "path",
+                        required: true,
+                        description: "ID da transacao a ser atualizado",
+                        schema: {
+                            type: 'integer',
+                            example: 1
+                        }
+                    }
+                ],
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: { $ref: "#/components/schemas/Atualizar_Transacao" },
+                            example: {
+                                valor: 150.00,
+                                descricao: "Consulta medica",
+                                data_registro: "06/04/2026",
+                                data_vencimento: "16/04/2026",
+                                data_pagamento: "20/04/2026",
+                                tipo: "E",
+                                nome_categoria: "Saúde",
+                                nome_subcategoria: "Consulta medica"
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    201: {
+                        description: "subcategoria atualizado com sucesso!"
+                    },
+                    404: {
+                        description: "subcategoria não encontrada",
+                        content: {
+                            "application/json": {
+                                example: { message: "subcategoria não encontrada" }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Erro interno no servidor"
+                    }
+                }
+            },
+        },
+        "/transacoes/periodo": {
+            get: {
+                tags: ["Transações"],
+                summary: "Listar todos as transações",
+                parameters: [
+                    {name: 'inicio',
+                        in: 'query',
+                        requred: true,
+                        description: 'data de inicio do periodo',
+                        schema: {type: "string", example: '01/04/2026'}
+                    },
+                    {name: 'fim',
+                        in: 'query',
+                        requred: true,
+                        description: 'data do fim do periodo',
+                        schema: {type: "string", example: '13/04/2026'}
+                    }
+                ],
+                responses: {
+                    200: {
+                        description: "Dados obtidos com sucesso!",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: { $ref: '#/components/schemas/Listar_Transacoes' }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
-
+        //! =================================================================
     },
     components: {
         schemas: {
@@ -537,6 +790,54 @@ const documentacao = {
                     id_categoria: { type: "integer", example: 1 }
                 }
             },
+            //! ===  v  Transações  v  ===
+            Listar_Transacoes: {
+                type: 'object',
+                properties: {
+                    id_transacao: { type: "integer", example: 1 },
+                    valor: { type: "number", example: 150.00 },
+                    descricao: { type: "string", example: "Consulta medica" },
+                    data_registro: { type: "string", example: "06/04/2026" },
+                    data_vencimento: { type: "string", example: "16/04/2026" },
+                    data_pagamento: { type: "string", example: "20/04/2026" },
+                    tipo: { type: "stirng", enum: ["E", "S"], example: "E" },
+                    nome_categoria: { type: "string", example: "Saúde" },
+                    nome_subcategoria: { type: "string", example: "Consulta medica" }
+                }
+
+            },
+            Cadastrar_Transacao: {
+                type: 'object',
+                properties: {
+                    id_transacao: { type: "integer", example: 1 },
+                    valor: { type: "number", example: 150.00 },
+                    descricao: { type: "string", example: "Consulta medica" },
+                    data_registro: { type: "string", example: "06/04/2026" },
+                    data_vencimento: { type: "string", example: "16/04/2026" },
+                    data_pagamento: { type: "string", example: "20/04/2026" },
+                    tipo: { type: "stirng", enum: ["E", "S"], example: "E" },
+                    id_categoria: { type: "integer", example: 1 },
+                    id_subcategoria: { type: "integer", example: 1 }
+
+            }
+
+            },
+            Atualizar_Transacao: {
+                type: 'object',
+                properties: {
+                    id_transacao: { type: "integer", example: 1 },
+                    valor: { type: "number", example: 150.00 },
+                    descricao: { type: "string", example: "Consulta medica" },
+                    data_registro: { type: "string", example: "06/04/2026" },
+                    data_vencimento: { type: "string", example: "16/04/2026" },
+                    data_pagamento: { type: "string", example: "20/04/2026" },
+                    tipo: { type: "stirng", enum: ["E", "S"], example: "E" },
+                    nome_categoria: { type: "string", example: "Saúde" },
+                    nome_subcategoria: { type: "string", example: "Consulta medica" }
+
+            }
+
+            }
         }
     }
 }
