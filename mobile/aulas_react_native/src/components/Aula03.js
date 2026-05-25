@@ -31,7 +31,7 @@ const Aula03 = () => {
     return (
         <View>
             <Hr />
-            <Text>Aula 04 - Listas com FlatList</Text>
+            <Text>Aula 03 - Listas com FlatList</Text>
             <Text>Aprendendo a manipular listqas em React Native</Text>
             <Hr />
             <Text>Listando lista com map()</Text>

@@ -11,7 +11,7 @@ export default function Aula02() {
     return (
         <View>
             <Hr />
-            <Text>Aula02 - Componentes Basicos</Text>
+            <Text>Aula 02 - Componentes Basicos</Text>
             <Text>Conhecendo os principais componentes do React Native</Text>
 
             {/* Inserindo imagem da internet */}

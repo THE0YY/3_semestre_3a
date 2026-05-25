@@ -1,8 +1,12 @@
-let lista = [1,20,54,-5]  
-let resultado = 0
+const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZF91c3VhcmlvIjo3LCJlbWFpbCI6ImVpdGFAZW1haWwuY29tIiwiaWF0IjoxNzc4NjAyNzY4fQ.gtQaGFbeWQyvhLEJX-3Ns6ybgGEgm48lj0r7sJxaPmw' //ch
 
-for (numero in lista) {
-    resultado += lista[numero]
-}
+const asas = await fetch('http://localhost:3000/usuarios', {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    Authorization: `Bearer ${token}` //ch
 
-console.log(resultado);
+})
+
+const oia = await asas.json()
+
+console.log(oia);

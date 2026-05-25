@@ -33,7 +33,8 @@ const Aula09_ListaNomes = () => {
 
             {
                 listaPresenca.map((pessoa, index) => (
-                    <Aula09_Nome key={index} pessoa={pessoa} />
+                    // <Aula09_Nome key={index} pessoa={pessoa} />
+                    <p>{pessoa.nome}</p>
                 ))
 
             }

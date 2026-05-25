@@ -1,3 +1,5 @@
+import { response } from "express"
+
 const documentacao = {
     openapi: '3.0.3',
     info: {
@@ -20,6 +22,11 @@ const documentacao = {
             get: {
                 tags: ["Usuários"],
                 summary: "Listar todos os usuários",
+                security: [
+                    {
+                        bearerAuth: []
+                    }
+                ],
                 responses: {
                     200: {
                         description: "Dados obtidos com sucesso!",
@@ -681,10 +688,95 @@ const documentacao = {
                     }
                 }
             }
-        }
+        },
+        "/transacoes/agendar": {
+            post: {
+                tags: [ 'Transações' ],
+                summary: "Agendar compromisso unico",
+                description: 'Essa rota verifica se o usuario possui um registro para a mesma data',
+                security: [{bearerAuth: []}],
+                requestBody: {
+                    content: {
+                        'application/json': {
+                            schema: {$ref: '#/components/schemas/Cadastrar_Transacao'}
+                        }
+                    }
+                },
+                responses: {201: {description: 'Agendamento realizado com sucesso'}}
+            }
+        },
         //! =================================================================
+        "/dashboard": {
+            get: {
+                tags: ["Dashboard"],
+                summary: "Obtem todos os dados consolidados do dashboard",
+                description: "Retorna o resumo do mes, atual, gastos por categoria, maiores despezas",
+                responses: {
+                    200: {
+                        description: "Dados obtidos com sucesso!",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        resumoMesAtual: {
+                                            type: "object",
+                                            properties: {
+                                                entradas: {type: "number", example: 500},
+                                                saidas: {type: "number", example: 259},
+                                                saldo: {type: "number", example: 241}
+                                            }
+                                        },
+                                        gastosCategorias: {
+                                            type: "object",
+                                            properties: {
+                                                nome: {type: "string", example: "lazer"},
+                                                total: {type: "number", example: "120"}
+                                            }
+                                        },
+                                        resumoMaioresGastos: {
+                                            type: "object",
+                                            properties: {
+                                                descricao: {type: "string", example: "aluguel"},
+                                                valor: {type: "number", example: "1500"},
+                                                data: {type: "string", example: "10/5/2026"}
+                                            }
+                                        },
+                                        resumoUltimasTransacoes: {
+                                            type: "object",
+                                            properties: {
+                                                descricao: {type: "string", example: "aluguel"},
+                                                valor: {type: "number", example: "1500"},
+                                                data: {type: "string", example: "10/5/2026"}
+                                            }
+                                        },
+                                        resumoEvolucao: {
+                                            type: "object",
+                                            properties: {
+                                                mes: {type: "string", example: "05/2026"},
+                                                entradas: {type: "number", example: "1500"},
+                                                saidas: {type: "number", example: "2000"}
+                                            }
+                                        },
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Erro interno no servidor."
+                    }
+                },
+            },
+        }
     },
     components: {
+        securitySchemes:{bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'JWT',
+            description: 'Insira o token jwt obtido do login'
+        }},
         schemas: {
             //! ===  v  Usuario  v  ===
             Listar_Usuarios: {
@@ -727,6 +819,11 @@ const documentacao = {
                 type: 'object',
                 properties: {
                     message: { type: 'string', example: 'Login realizado com sucesso' },
+                    token: {
+                        type: 'string',
+                        description: 'Token JWT gerado',
+                        example: 'jdfdfdjkdjfdfdjhdfdk'
+                    },
                     usuario: {
                         type: 'object',
                         properties: {

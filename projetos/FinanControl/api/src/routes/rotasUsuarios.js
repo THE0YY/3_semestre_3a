@@ -1,10 +1,14 @@
 import { Router } from "express";
 import { BD } from "../../db.js";
 import bcrypt from 'bcrypt'
+import jwt from "jsonwebtoken";
+import { autenticarToken } from '../middlewares/autenticacao.js'
+
 const router = Router();
+const SECRET_KEY = 'sua_chave_secreta'
 
 //Criando o endpoint para listar todos os usuarios
-router.get('/usuarios', async(req, res) =>{
+router.get('/usuarios',autenticarToken, async(req, res) =>{
     try{
         //cria uma variavel para enviar o comando sql
         const query = `SELECT * FROM usuarios WHERE ativo = true`
@@ -167,6 +171,23 @@ router.post('/login', async(req, res) =>{
         if(!senhaCorreta){
             return res.status(401).json({message: 'Senha inválida.'})
         }
+        // Gerando e retornando o token
+        // Gerar token com os dados do usuario logado
+        const token = jwt.sign(
+            {id_usuario: usuario.id_usuario, email: usuario.email},
+            SECRET_KEY,
+            // {expiresIn: "15m"} // Expira em 15 minutos
+        )
+        return res.status(200).json({
+            message: 'Login realizado com sucesso',
+            token: token,
+            usuario: {
+                id_usuario: usuario.id_usuario,
+                nome: usuario.nome,
+                email: usuario.email
+            }
+        })
+        
         return res.status(200).json({
             message: 'Login realizado com sucesso',
             usuario: {

@@ -1,69 +1,94 @@
-import { useState } from 'react'
-import { Text, View, TextInput, TouchableOpacity,FlatList, Image, StatusBar } from "react-native-web";
-import Estilos, { corPrincipal, corSecundaria, corTextos, corFundo, corFundo2, corPlaceHolder } from "./Estilo";
+import { useState, useEffect } from 'react'
+import { Text, View, TextInput, TouchableOpacity, FlatList, Image, StatusBar } from 'react-native'
+import Estilos, { corPrincipal, corSecundaria, corTextos, corFundo, corFundo2, corPlaceholder } from './Estilo'
 import { MaterialIcons } from '@expo/vector-icons'
+import {firestore} from '../firebase.config'
+import { collection, addDoc, getDocs, query, doc, updateDoc, deleteDoc,
+            where, orderBy } from 'firebase/firestore'
 
 const ListaCompras = () => {
-    //? Variavel de estado para o item que irei incluir na lista
+    // Variável de estado para o item que irei incluir na lista
     const [item, setItem] = useState('')
-    const [listaCompras, setListaCompras] = useState([
-        { id: 1, produto: '1 cartela de ovos 👍', comprado: false },
-        { id: 2, produto: '2 niikitos de morango 🥸', comprado: true }
-    ])
+    const [listaCompras, setListaCompras] = useState([])
 
-    //* Funcao para desenhar os itens na lista
-    const exibirItens = ( { item } ) => {
-        return(
-            <TouchableOpacity style={Estilos.botaoItem}>
-                <Text style={Estilos.textoBotaoItem}>{item.produto}</Text>
-                <MaterialIcons name='delete' size={24} color={corPrincipal} />
+    async function buscarDados() {
+        //Representa um SELECT * FROM COMPRAS
+        const comando = query(collection(firestore, 'compras_theo'))
+        const dadosBD = await getDocs(comando)
+
+        const novaLista = dadosBD.docs.map( (doc) => (
+            {id: doc.id, ...doc.data()}
+        ) )
+
+        setListaCompras(novaLista)
+    }
+
+    async function botaoExcluir(id) {
+        await deleteDoc(doc(firestore, 'compras_theo', id))
+        buscarDados()
+    }
+    
+    async function botaoAtualizar(item) {
+        const docRef = doc(firestore, 'compras_theo', item.id)
+        await updateDoc(docRef, {comprado: !item.comprado})
+        buscarDados()
+    }
+
+    useEffect( () => {
+        buscarDados()
+    }, [])
+
+    //Função para desenhar os itens na lista
+    const exibirItens = ({ item }) => {
+        return (
+            <TouchableOpacity style={Estilos.botaoItem} onPress={() => botaoAtualizar(item)}>
+                {/*            se item nao comprado   entao estilo 1       senao    estilo 2 */}
+                <Text style={item.comprado == false ? Estilos.textoBotaoItem : Estilos.textoBotaoItemComprado}>{item.produto}</Text>
+                <MaterialIcons name='delete-outline' size={24} color={corPrincipal} onPress={() => botaoExcluir(item.id)} />
             </TouchableOpacity>
         )
     }
-
-    const botaoAdicionar = () => {
-        //? Criando novo objeto do produto que estou adicionando
-        const novoItem = { id: Date.now(), produto: item, comprado: false }
-        //? Criando uma nova listaCompras, mantendo tudo da lista atual e acrescentando o novo item
-        const novaLista = [...listaCompras, novoItem]
-        //? Atribuo a nova lista á lista de compras que estou exibindo no app
-        if (item != ''){
-            setListaCompras(novaLista)
-            setItem('')
-        }
+    const botaoAdicionar = async () => {
+        //Criando novo Objeto do poduto que estou adicionando
+        const novoItem = { produto: item, comprado: false }
+        const docRef = await addDoc(collection(firestore, 'compras_theo'), novoItem)
+        console.log(docRef);
+        
+        setItem('')
+        buscarDados()
     }
 
-    return(
-        <View style={Estilos.conteudo}>
+    return (
+        <View style={Estilos.conteudo} >
             <StatusBar backgroundColor={corFundo} barStyle='light-content' />
-            <View style={Estilos.header}>
+            <View style={Estilos.header} >
                 <Image source={require('../assets/logo_lista_compras.png')} style={Estilos.logo} />
             </View>
 
-            <View style={Estilos.corpo}>
-                <View style={Estilos.inputContainer}>
+            <View style={Estilos.corpo} >
+                <View style={Estilos.inputContainer} >
                     <TextInput
                         placeholder='Adicione um novo item na lista'
                         style={Estilos.input}
                         value={item} onChangeText={setItem}
-                        placeholderTextColor={corPlaceHolder}
+                        placeholderTextColor={corPlaceholder}
                     />
-
-                    <TouchableOpacity style={Estilos.botao} onPress={botaoAdicionar} >
+                    <TouchableOpacity style={Estilos.botao} onPress={botaoAdicionar}  >
                         <Text style={Estilos.textoBotao}>+</Text>
                     </TouchableOpacity>
                 </View>
 
                 {/* Lista dos produtos */}
-                <FlatList 
-                    //~ No atributo data enviamos o vetor de dados da lista
-                    data={ listaCompras }
-                    //~ No atributo renderItem enviamos a funcao que desenha o item
-                    renderItem={ exibirItens }
-                    //~ No atributo keyExtractor precisamos enviar um id unico
-                    keyExtractor={ item => item.id }
+                <FlatList
+                    // no atributo data enviamos o vetor de dados da lista
+                    data={listaCompras}
+                    // no atributo renderItem enviamos a função que desenha o item
+                    renderItem={exibirItens}
+                    // no atributo keyExtractor precisamos enviar um id único
+                    keyExtractor={item => item.id}
                 />
             </View>
+
         </View>
     )
 }
